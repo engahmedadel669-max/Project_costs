@@ -1,0 +1,8 @@
+# ممنوع يترفع (الـ repo هيبقى عام)
+CLAUDE.md
+CLAUDE/
+_Backups/
+*.backup*.html
+*.json.bak
+*.lnk
+desktop.ini

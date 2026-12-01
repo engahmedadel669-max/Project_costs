@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>حسابات المشاريع</title>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#eef2f7;--soft:#f1f5f9;--chip:#f8fafc;
+  --brand:#0f766e;--brand2:#0e7490;--brandSoft:#ccfbf1;--exp:#e11d48;--inc:#16a34a;--warn:#d97706;
+  --shadow:0 1px 2px #0f172a0d,0 4px 16px #0f172a0f;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1020;--card:#151b2e;--text:#e5e7eb;--muted:#94a3b8;--line:#232b42;--soft:#1e2640;--chip:#1b2238;
+    --brandSoft:#123c3a;--exp:#fb7185;--inc:#4ade80;--warn:#fbbf24;--shadow:0 1px 2px #0006,0 4px 16px #0005}
+}
+*{box-sizing:border-box;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button{cursor:pointer;font:inherit;color:inherit}
+button:active{transform:scale(.97)}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:16px 16px 20px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #0f766e40}
+header small{opacity:.85}
+h1{font-size:22px;margin:6px 0 2px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{flex:1;min-width:0}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin:14px 12px;box-shadow:var(--shadow)}
+.ghost{background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;background:var(--brandSoft);color:var(--brand)}
+header .badge{background:#ffffff2e;color:#fff}
+@media (prefers-color-scheme:dark){.badge{color:#5eead4}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kpi{background:#ffffff1f;border-radius:14px;padding:8px 10px}
+.kpi small{display:block;font-size:12px}
+.kpi b{font-size:17px}
+.kpi.big{grid-column:1/-1;background:#ffffff33}
+.kpi.big b{font-size:24px}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tx:last-child{border-bottom:0}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none}
+.amt{font-weight:700;white-space:nowrap}
+.exp{color:var(--exp)}.inc{color:var(--inc)}.warn{color:var(--warn)}
+.muted{color:var(--muted);font-size:12px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:14px;font-size:16px;margin:6px 0;outline:none}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px #0f766e33}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;margin-top:8px}
+.btn.gray{background:var(--soft);color:var(--text);font-weight:600}
+.btn.red{background:var(--exp)}
+dialog{border:0;border-radius:24px;width:94%;max-width:440px;padding:14px;background:var(--card);color:var(--text);max-height:92vh;max-height:92dvh}
+dialog[open]{animation:pop .22s ease}
+dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.bigamt{font-size:30px;font-weight:800;text-align:center;border:0;background:transparent;padding:2px;margin:0;color:var(--exp)}
+.bigamt:focus{box-shadow:none}
+.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 6px}
+.calc button{border:0;border-radius:12px;padding:6px 0;font-size:18px;font-weight:700;background:var(--soft);color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.chip{border:2px solid transparent;border-radius:14px;padding:5px 1px;text-align:center;font-size:11px;line-height:1.3;cursor:pointer;font-weight:600}
+.chip.on{border-color:var(--brand);transform:scale(1.04)}
+.chip span{display:block;font-size:20px}
+.bar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px}
+.hide{display:none!important}
+.day{font-weight:700;color:var(--brand);font-size:13px;padding:14px 0 4px}
+.pcard{cursor:pointer}
+.pcard h3{margin:0;font-size:17px}
+.dock{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 20px #0f172a1a;padding:10px 12px calc(6px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;z-index:5}
+.expbtn{width:100%;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 6px 16px #e11d4855}
+.nav{display:flex;margin-top:6px}
+.nav button{flex:1;border:0;background:none;padding:6px 0 2px;font-size:11px;color:var(--muted);font-weight:600}
+.nav button span{display:block;font-size:19px;filter:grayscale(1);opacity:.6}
+.nav button.on{color:var(--brand)}
+.nav button.on span{filter:none;opacity:1}
+.stat{display:flex;align-items:center;padding:8px 0}
+.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-80px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:99;transition:.3s;box-shadow:0 8px 24px #0004;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.toast.bad{background:#e11d48}
+.photo{display:flex;gap:8px;align-items:center;margin:4px 0}
+.photo img{width:54px;height:54px;object-fit:cover;border-radius:10px}
+</style>
+</head>
+<body>
+
+<section id="login" class="card hide" style="margin-top:60px">
+  <h2>🏗️ حسابات المشاريع</h2>
+  <input id="em" type="email" placeholder="الإيميل">
+  <input id="pw" type="password" placeholder="كلمة السر">
+  <button class="btn" onclick="signIn()">دخول</button>
+  <button class="btn gray" onclick="signUp()">حساب جديد</button>
+  <p id="lmsg" class="muted"></p>
+</section>
+
+<!-- ===== قائمة المشاريع ===== -->
+<main id="home" class="hide">
+  <header>
+    <div class="row"><small>🏗️ حسابات المشاريع</small><span class="sp"></span>
+      <small id="who"></small><button class="ghost" onclick="sb.auth.signOut()">خروج</button></div>
+    <h1>مشاريعي</h1>
+  </header>
+  <div id="plist"></div>
+  <div class="card hide" id="newProj"><button class="btn" style="margin:0" onclick="editProject()">+ مشروع جديد</button></div>
+</main>
+
+<!-- ===== صفحة المشروع ===== -->
+<main id="proj" class="hide">
+  <header>
+    <div class="row"><button class="ghost" onclick="goHome()">→ المشاريع</button><span class="sp"></span>
+      <span id="pRole" class="badge"></span>
+      <button id="pEdit" class="ghost hide" onclick="editProject(P.id)">⚙️</button></div>
+    <h1 id="pName"></h1><small id="pClient"></small>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <section id="t-exp" class="card">
+    <input id="q" type="search" placeholder="🔍 بحث بالملاحظة أو التصنيف أو الاسم" style="margin-top:0">
+    <div id="explist"></div>
+  </section>
+  <section id="t-cat" class="card hide">
+    <div id="catlist"></div>
+    <button id="addCat" class="btn gray hide" onclick="editCat()">+ تصنيف</button>
+  </section>
+  <section id="t-adv" class="card hide">
+    <div id="advlist"></div>
+    <button id="addAdv" class="btn gray hide" onclick="editAdv()">+ عهدة</button>
+  </section>
+  <section id="t-pay" class="card hide">
+    <div id="paylist"></div>
+    <button id="addPay" class="btn gray hide" onclick="editPay()">+ دفعة من العميل</button>
+  </section>
+  <section id="t-team" class="card hide">
+    <div id="teamlist"></div>
+    <button id="addMem" class="btn gray hide" onclick="editMem()">+ إضافة فرد</button>
+  </section>
+
+  <div class="dock">
+    <button class="expbtn" onclick="openExp()">− إضافة مصروف</button>
+    <nav class="nav" id="nav">
+      <button class="on" data-t="exp"><span>🧾</span>المصاريف</button>
+      <button data-t="cat"><span>📊</span>البنود</button>
+      <button data-t="adv"><span>👛</span>العُهد</button>
+      <button data-t="pay" id="navPay"><span>💵</span>الدفعات</button>
+      <button data-t="team"><span>👥</span>الفريق</button>
+    </nav>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<!-- نافذة المصروف -->
+<dialog id="dExp">
+  <h3 id="expTitle" style="margin:0;text-align:center;font-size:16px">🧾 مصروف</h3>
+  <input id="xAmt" class="bigamt" type="text" inputmode="decimal" autocomplete="off" placeholder="0 ج">
+  <div id="calcRes" class="muted" style="text-align:center;min-height:16px;margin-top:-4px"></div>
+  <div class="calc">
+    <button type="button" onclick="calcKey('+')">+</button><button type="button" onclick="calcKey('-')">−</button>
+    <button type="button" onclick="calcKey('*')">×</button><button type="button" onclick="calcKey('/')">÷</button>
+    <button type="button" onclick="calcKey('=')">=</button><button type="button" onclick="calcKey('del')">⌫</button>
+  </div>
+  <input id="xNote" placeholder="📝 ملاحظة (مثلاً: كابلات 4 مم)" style="margin:0 0 4px">
+  <div id="xCats"></div>
+  <select id="xWho" class="hide"></select>
+  <div class="photo">
+    <label class="btn gray" style="margin:0;flex:1;text-align:center">📷 صورة الفاتورة
+      <input id="xFile" type="file" accept="image/*" capture="environment" class="hide"></label>
+    <img id="xPrev" class="hide" alt="">
+    <button id="xRm" type="button" class="btn gray hide" style="margin:0;width:auto;padding:12px" onclick="rmPhoto()">✕</button>
+  </div>
+  <input id="xDate" type="datetime-local" style="padding:8px 10px;font-size:14px;margin:4px 0">
+  <div class="row">
+    <button class="btn red" id="xSave" onclick="saveExp()" style="flex:2">حفظ</button>
+    <button class="btn gray hide" id="xDel" onclick="delExp()" style="flex:1">🗑</button>
+    <button class="btn gray" onclick="dExp.close()" style="flex:1">إلغاء</button>
+  </div>
+</dialog>
+
+<!-- نافذة عامة للفورمات الصغيرة -->
+<dialog id="dForm">
+  <h3 id="fTitle" style="margin-top:0"></h3>
+  <div id="fBody"></div>
+  <button class="btn" id="fSave">حفظ</button>
+  <div class="row">
+    <button class="btn gray hide" id="fDel">🗑 حذف</button>
+    <button class="btn gray" onclick="dForm.close()">إلغاء</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== الإعدادات (من Supabase: Project Settings ← API) ======
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_XXXX';
+// ==============================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('ar-EG', {maximumFractionDigits: 2}) + ' ج';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameOf = e => (e || '').split('@')[0];
+const sum = (a, f = x => x.amount) => a.reduce((s, x) => s + +f(x), 0);
+const ROLES = {admin: 'مدير', partner: 'شريك', worker: 'صنايعي'};
+const STATUS = {active: 'شغال', done: 'خلص', cancelled: 'ملغي'};
+const EMO = '🔧📦🚕🏨🍽️👷🧾⛽🔌💡🧰🪛🏗️🚚✈️📱💳🧱🎨🧪📐☕🚌🛠️'.match(/\p{Extended_Pictographic}️?/gu);
+
+let user = null, me = '', isAppAdmin = false;
+let P = null, role = null, D = {}; // المشروع المفتوح وصلاحيتي فيه وداتاه
+let cur = {}, tab = 'exp';
+
+let toastT;
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), 2400);
+}
+function localDT(d) { const z = new Date(d - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); }
+const fdate = d => new Date(d).toLocaleDateString('ar-EG', {day: 'numeric', month: 'short', year: 'numeric'});
+
+// ---- الدخول ----
+async function signIn() {
+  if (!$('em').value.trim() || !$('pw').value) return $('lmsg').textContent = 'اكتب الإيميل وكلمة السر';
+  const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
+  $('lmsg').textContent = error ? 'خطأ: ' + error.message : '';
+}
+async function signUp() {
+  if (!$('em').value.trim() || $('pw').value.length < 6) return $('lmsg').textContent = 'اكتب الإيميل وكلمة سر 6 حروف على الأقل';
+  const {error} = await sb.auth.signUp({email: $('em').value.trim(), password: $('pw').value});
+  $('lmsg').textContent = error ? 'خطأ: ' + error.message : 'اتعمل الحساب. اطلب من مدير المشروع يضيف إيميلك.';
+}
+sb.auth.onAuthStateChange((_e, s) => {
+  const was = user?.id;
+  user = s?.user || null; me = (user?.email || '').toLowerCase();
+  $('login').classList.toggle('hide', !!user);
+  if (!user) { $('home').classList.add('hide'); $('proj').classList.add('hide'); P = null; return; }
+  if (was !== user.id) goHome();
+});
+
+// ---- قائمة المشاريع ----
+async function goHome() {
+  P = null; $('proj').classList.add('hide'); $('home').classList.remove('hide');
+  $('who').textContent = nameOf(me);
+  const [pr, mem, fin, ex, adm] = await Promise.all([
+    sb.from('projects').select('*').order('created_at', {ascending: false}),
+    sb.from('project_members').select('*'),
+    sb.from('project_finance').select('*'),
+    sb.from('expenses').select('project_id,amount'),
+    sb.from('app_admins').select('email')
+  ]);
+  if (pr.error) return toast(pr.error.message, true);
+  isAppAdmin = !!adm.data?.length;
+  $('newProj').classList.toggle('hide', !isAppAdmin);
+  const order = {active: 0, done: 1, cancelled: 2};
+  const list = pr.data.slice().sort((a, b) => order[a.status] - order[b.status]);
+  $('plist').innerHTML = list.map(p => {
+    const r = mem.data.find(m => m.project_id === p.id && m.email.toLowerCase() === me)?.role;
+    const f = fin.data?.find(x => x.project_id === p.id);
+    const spent = sum(ex.data.filter(x => x.project_id === p.id));
+    const money = f ? (() => { const profit = f.contract_price - spent;
+      return `<div class="row" style="margin-top:8px"><span class="sp muted">العقد ${fmt(f.contract_price)} · المصروف ${fmt(spent)}</span>
+        <b class="${profit < 0 ? 'exp' : 'inc'}">${profit < 0 ? 'خسارة' : 'مكسب'} ${fmt(Math.abs(profit))}</b></div>`; })()
+      : `<div class="muted" style="margin-top:6px">مصاريفي: ${fmt(spent)}</div>`;
+    return `<div class="card pcard" onclick="openProject(${p.id})">
+      <div class="row"><h3 class="sp">${esc(p.name)}</h3><span class="badge">${ROLES[r] || ''}</span></div>
+      <div class="muted">${p.client ? '👤 ' + esc(p.client) + ' · ' : ''}${STATUS[p.status]}</div>${money}</div>`;
+  }).join('') || `<div class="card muted" style="text-align:center">${isAppAdmin ? 'لسه مفيش مشاريع. اعمل أول مشروع من تحت.' : 'مفيش مشاريع متضاف فيها لسه. اطلب من المدير يضيف إيميلك: ' + esc(me)}</div>`;
+}
+
+// ---- فتح مشروع ----
+async function openProject(id) {
+  const [p, mem, fin, cats, ex, pay, adv] = await Promise.all([
+    sb.from('projects').select('*').eq('id', id).single(),
+    sb.from('project_members').select('*').eq('project_id', id).order('added_at'),
+    sb.from('project_finance').select('*').eq('project_id', id).maybeSingle(),
+    sb.from('categories').select('*').eq('project_id', id).order('id'),
+    sb.from('expenses').select('*').eq('project_id', id).order('spent_at', {ascending: false}).order('id', {ascending: false}),
+    sb.from('payments').select('*').eq('project_id', id).order('paid_at', {ascending: false}),
+    sb.from('advances').select('*').eq('project_id', id).order('given_at', {ascending: false})
+  ]);
+  if (p.error) { toast('المشروع ده مش متاح', true); return goHome(); }
+  P = p.data; D = {mem: mem.data || [], fin: fin.data, cats: cats.data || [], ex: ex.data || [], pay: pay.data || [], adv: adv.data || []};
+  role = D.mem.find(m => m.email.toLowerCase() === me)?.role;
+  $('home').classList.add('hide'); $('proj').classList.remove('hide');
+  renderProject();
+}
+const isPM = () => role === 'admin';
+const seesMoney = () => role === 'admin' || role === 'partner';
+const catOf = id => D.cats.find(c => c.id === id) || {name: 'بدون تصنيف', icon: '•', color: '#94a3b8'};
+
+function renderProject() {
+  $('pName').textContent = P.name;
+  $('pClient').textContent = (P.client ? '👤 ' + P.client + ' · ' : '') + STATUS[P.status];
+  $('pRole').textContent = ROLES[role] || '';
+  $('pEdit').classList.toggle('hide', !isPM());
+  $('navPay').classList.toggle('hide', !seesMoney());
+  ['addCat', 'addAdv', 'addPay', 'addMem'].forEach(b => $(b).classList.toggle('hide', !isPM()));
+  if (!seesMoney() && tab === 'pay') tab = 'exp';
+
+  const spent = sum(D.ex);
+  if (seesMoney()) {
+    const price = +(D.fin?.contract_price || 0), got = sum(D.pay), planned = sum(D.cats, c => c.planned || 0);
+    const profit = price - spent, pct = price ? Math.round(profit / price * 100) : 0;
+    // المتوقع: لو المخطط أكبر من اللي اتصرف، المكسب المتوقع بيتحسب على المخطط
+    const expected = price - Math.max(planned, spent);
+    $('kpis').innerHTML = `
+      <div class="kpi"><small>💼 سعر العقد</small><b>${fmt(price)}</b></div>
+      <div class="kpi"><small>💵 استلمت من العميل</small><b>${fmt(got)}</b>${price > got ? `<small>فاضل ${fmt(price - got)}</small>` : ''}</div>
+      <div class="kpi"><small>📋 التكلفة المخططة</small><b>${fmt(planned)}</b></div>
+      <div class="kpi"><small>🧾 المصروف الفعلي</small><b>${fmt(spent)}</b></div>
+      <div class="kpi big"><small>${profit < 0 ? '📉 خسارة لحد دلوقتي' : '📈 المكسب لحد دلوقتي'}</small>
+        <b style="color:${profit < 0 ? '#fecaca' : '#fff'}">${fmt(Math.abs(profit))}</b> <small style="display:inline">(${pct.toLocaleString('ar-EG')}%)</small>
+        ${planned > spent ? `<small>المتوقع في الآخر (على المخطط): ${fmt(expected)}</small>` : ''}</div>`;
+  } else {
+    const mine = custody(me);
+    $('kpis').innerHTML = `
+      <div class="kpi"><small>👛 عهدتي</small><b>${fmt(mine.got)}</b></div>
+      <div class="kpi"><small>🧾 صرفت</small><b>${fmt(mine.spent)}</b></div>
+      <div class="kpi big"><small>${mine.left < 0 ? 'ليك عند المشروع' : 'فاضل معايا'}</small><b>${fmt(Math.abs(mine.left))}</b></div>`;
+  }
+  renderExp(); renderCats(); renderAdv(); renderPay(); renderTeam(); showTab(tab);
+}
+function custody(e) {
+  e = e.toLowerCase();
+  const got = sum(D.adv.filter(a => a.to_email.toLowerCase() === e));
+  const spent = sum(D.ex.filter(x => x.spent_by.toLowerCase() === e));
+  return {got, spent, left: got - spent};
+}
+
+// ---- التابات ----
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['exp', 'cat', 'adv', 'pay', 'team'].forEach(x => $('t-' + x).classList.toggle('hide', x !== t));
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { showTab(b.dataset.t); scrollTo({top: 0, behavior: 'smooth'}); });
+
+// ---- المصاريف ----
+$('q').oninput = () => renderExp();
+function renderExp() {
+  const q = $('q').value.trim().toLowerCase();
+  const list = q ? D.ex.filter(x => [catOf(x.category_id).name, x.note, nameOf(x.spent_by), x.amount].join(' ').toLowerCase().includes(q)) : D.ex;
+  let last = '', html = '';
+  list.forEach(x => {
+    const d = new Date(x.spent_at), k = localDT(d).slice(0, 10), c = catOf(x.category_id);
+    if (k !== last) html += `<div class="day">📅 ${d.toLocaleDateString('ar-EG', {weekday: 'long', day: 'numeric', month: 'long'})}</div>`;
+    last = k;
+    html += `<div class="tx" onclick="openExp(${x.id})"><div class="ic" style="background:${c.color}22">${esc(c.icon)}</div>
+      <div class="sp"><b>${esc(c.name)}</b>${x.note ? ' · ' + esc(x.note) : ''}${x.receipt_path ? ' 📎' : ''}
+        <div class="muted">👤 ${esc(nameOf(x.spent_by))} · ${d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}</div></div>
+      <div class="amt exp">${fmt(x.amount)}</div></div>`;
+  });
+  $('explist').innerHTML = html || `<p class="muted" style="text-align:center;padding:20px 0">${q ? 'مفيش نتايج.' : 'لسه مفيش مصاريف.'}</p>`;
+}
+const canEditExp = x => isPM() || x.spent_by.toLowerCase() === me;
+function openExp(id) {
+  const x = id ? D.ex.find(e => e.id === id) : null;
+  if (x && !canEditExp(x)) return x.receipt_path && viewReceipt(x.receipt_path);
+  cur = {id, cat: x?.category_id ?? D.cats[0]?.id, file: null, receipt: x?.receipt_path || null};
+  $('expTitle').textContent = id ? 'تعديل مصروف' : '🧾 مصروف على ' + P.name;
+  $('xAmt').value = x?.amount ?? ''; $('calcRes').textContent = '';
+  $('xNote').value = x?.note ?? '';
+  $('xDate').value = localDT(x ? new Date(x.spent_at) : new Date());
+  $('xWho').classList.toggle('hide', !isPM());
+  const who = x?.spent_by ?? me;
+  $('xWho').innerHTML = D.mem.map(m => `<option value="${esc(m.email)}" ${m.email.toLowerCase() === who.toLowerCase() ? 'selected' : ''}>👤 صرفها: ${esc(nameOf(m.email))}</option>`).join('');
+  $('xDel').classList.toggle('hide', !id);
+  showPhoto(); drawCats();
+  $('dExp').showModal(); $('xAmt').focus();
+}
+function drawCats() {
+  $('xCats').innerHTML = '<div class="grid">' + D.cats.map(c =>
+    `<div class="chip ${c.id === cur.cat ? 'on' : ''}" style="background:${c.color}22" onclick="cur.cat=${c.id};drawCats()"><span>${esc(c.icon)}</span>${esc(c.name)}</div>`).join('') + '</div>';
+}
+// صورة الفاتورة: بتتصغر لـ 1280 بكسل JPEG قبل الرفع عشان المساحة
+$('xFile').onchange = () => { cur.file = $('xFile').files[0] || null; showPhoto(); };
+function rmPhoto() { cur.file = null; cur.receipt = null; $('xFile').value = ''; showPhoto(); }
+async function showPhoto() {
+  const has = cur.file || cur.receipt;
+  $('xPrev').classList.toggle('hide', !has); $('xRm').classList.toggle('hide', !has);
+  if (cur.file) $('xPrev').src = URL.createObjectURL(cur.file);
+  else if (cur.receipt) { const {data} = await sb.storage.from('receipts').createSignedUrl(cur.receipt, 300); $('xPrev').src = data?.signedUrl || ''; }
+  $('xPrev').onclick = () => cur.receipt && !cur.file ? viewReceipt(cur.receipt) : open($('xPrev').src);
+}
+function shrink(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? ok(b) : bad(new Error('الصورة مش مقروءة')), 'image/jpeg', .72);
+    };
+    img.onerror = () => bad(new Error('الصورة مش مقروءة'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function viewReceipt(path) {
+  const {data, error} = await sb.storage.from('receipts').createSignedUrl(path, 300);
+  if (error) return toast(error.message, true);
+  open(data.signedUrl, '_blank');
+}
+async function saveExp() {
+  const amount = calc($('xAmt').value);
+  if (!(amount > 0)) return toast('اكتب مبلغ صحيح', true);
+  $('xSave').disabled = true;
+  try {
+    const old = cur.id ? D.ex.find(e => e.id === cur.id) : null;
+    let receipt = cur.receipt;
+    if (cur.file) {
+      const path = `${P.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const {error} = await sb.storage.from('receipts').upload(path, await shrink(cur.file), {contentType: 'image/jpeg'});
+      if (error) throw error;
+      receipt = path;
+    }
+    const row = {project_id: P.id, amount, note: $('xNote').value.trim() || null, category_id: cur.cat || null,
+      spent_by: isPM() ? $('xWho').value : (old?.spent_by ?? me), receipt_path: receipt, spent_at: new Date($('xDate').value).toISOString()};
+    const {error} = cur.id ? await sb.from('expenses').update(row).eq('id', cur.id) : await sb.from('expenses').insert(row);
+    if (error) throw error;
+    // الصورة القديمة اتشالت أو اتغيرت: نمسحها (المدير بس يقدر يمسح من التخزين)
+    if (old?.receipt_path && old.receipt_path !== receipt && isPM()) await sb.storage.from('receipts').remove([old.receipt_path]);
+    $('dExp').close(); toast('✓ اتحفظ'); openProject(P.id);
+  } catch (e) { toast(e.message, true); }
+  $('xSave').disabled = false;
+}
+async function delExp() {
+  if (!confirm('تحذف المصروف ده؟')) return;
+  const old = D.ex.find(e => e.id === cur.id);
+  const {error} = await sb.from('expenses').delete().eq('id', cur.id);
+  if (error) return toast(error.message, true);
+  if (old?.receipt_path && isPM()) await sb.storage.from('receipts').remove([old.receipt_path]);
+  $('dExp').close(); toast('✓ اتحذف'); openProject(P.id);
+}
+
+// ---- الآلة الحاسبة ----
+function calc(s) {
+  s = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.')
+    .replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/[\s,]/g, '');
+  if (!s || /[^0-9+\-*/.()]/.test(s)) return NaN;
+  s = s.replace(/[+\-*/.]+$/, '');
+  try { const v = Function('"use strict";return (' + s + ')')(); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; }
+  catch { return NaN; }
+}
+function calcPreview() {
+  const s = $('xAmt').value, v = calc(s);
+  $('calcRes').textContent = /[+\-*/×÷−]/.test(s.replace(/^-/, '')) && !isNaN(v) ? '= ' + fmt(v) : '';
+}
+function calcKey(k) {
+  const i = $('xAmt');
+  if (k === 'del') i.value = i.value.slice(0, -1);
+  else if (k === '=') { const v = calc(i.value); if (!isNaN(v)) i.value = v; }
+  else i.value = i.value.replace(/[+\-*/]$/, '') + k;
+  calcPreview(); i.focus();
+}
+$('xAmt').oninput = calcPreview;
+$('xAmt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const v = calc($('xAmt').value); if (!isNaN(v)) $('xAmt').value = v; calcPreview(); $('xNote').focus(); } };
+$('xNote').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('xNote').blur(); } };
+
+// ---- البنود (التصنيفات): المصروف مقابل المخطط ----
+function renderCats() {
+  const by = {};
+  D.ex.forEach(x => by[x.category_id ?? 0] = (by[x.category_id ?? 0] || 0) + +x.amount);
+  const total = sum(D.ex), rows = D.cats.concat(by[0] ? [{id: 0, name: 'بدون تصنيف', icon: '•', color: '#94a3b8'}] : []);
+  $('catlist').innerHTML = rows.map(c => {
+    const v = by[c.id] || 0, plan = +c.planned || 0, over = plan && v > plan;
+    const pct = plan ? Math.min(100, v / plan * 100) : total ? v / total * 100 : 0;
+    const sub = plan ? (over ? `<span class="exp">⚠️ زاد عن المخطط بـ ${fmt(v - plan)}</span>` : `فاضل ${fmt(plan - v)} من ${fmt(plan)}`)
+      : (isPM() ? 'من غير مخطط — دوس عشان تحدده' : '');
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line);${isPM() && c.id ? 'cursor:pointer' : ''}" ${isPM() && c.id ? `onclick="editCat(${c.id})"` : ''}>
+      <div class="row"><div class="ic" style="width:36px;height:36px;font-size:18px;background:${c.color}2e">${esc(c.icon)}</div>
+        <b class="sp">${esc(c.name)}</b><b>${fmt(v)}</b></div>
+      <div class="bar"><i style="width:${pct}%;background:${over ? 'var(--exp)' : c.color}"></i></div>
+      <div class="muted" style="margin-top:2px">${sub}</div></div>`;
+  }).join('');
+}
+
+// ---- العُهد ----
+function renderAdv() {
+  const people = seesMoney() ? D.mem.map(m => m.email) : [me];
+  const cards = people.map(e => { const c = custody(e);
+    if (!c.got && !c.spent) return '';
+    return `<div class="stat"><span class="sp"><b>👤 ${esc(nameOf(e))}</b><div class="muted">استلم ${fmt(c.got)} · صرف ${fmt(c.spent)}</div></span>
+      <b class="${c.left < 0 ? 'warn' : 'inc'}">${c.left < 0 ? 'ليه ' + fmt(-c.left) : 'معاه ' + fmt(c.left)}</b></div>`; }).join('');
+  const list = D.adv.map(a => `<div class="tx" ${isPM() ? `onclick="editAdv(${a.id})"` : ''}><div class="ic" style="background:#0f766e22">👛</div>
+    <div class="sp"><b>${esc(nameOf(a.to_email))}</b>${a.note ? ' · ' + esc(a.note) : ''}<div class="muted">${fdate(a.given_at)}</div></div>
+    <div class="amt inc">${fmt(a.amount)}</div></div>`).join('');
+  $('advlist').innerHTML = (cards ? `<h4 style="margin:0 0 4px">الحساب</h4>${cards}` : '')
+    + (list ? `<h4 style="margin:14px 0 2px">العُهد اللي اتسلمت</h4>${list}` : '')
+    || `<p class="muted" style="text-align:center;padding:16px 0">مفيش عُهد.</p>`;
+}
+
+// ---- دفعات العميل ----
+function renderPay() {
+  if (!seesMoney()) return;
+  const price = +(D.fin?.contract_price || 0), got = sum(D.pay);
+  $('paylist').innerHTML = `<div class="stat"><span class="sp">💼 سعر العقد</span><b>${fmt(price)}</b></div>
+    <div class="stat"><span class="sp">💵 استلمت</span><b class="inc">${fmt(got)}</b></div>
+    <div class="stat" style="border-top:1px dashed var(--line)"><span class="sp"><b>فاضل عند العميل</b></span><b class="${price - got > 0 ? 'warn' : 'inc'}">${fmt(price - got)}</b></div>`
+    + D.pay.map(p => `<div class="tx" ${isPM() ? `onclick="editPay(${p.id})"` : ''}><div class="ic" style="background:#16a34a22">💵</div>
+      <div class="sp"><b>${p.note ? esc(p.note) : 'دفعة'}</b><div class="muted">${fdate(p.paid_at)}</div></div>
+      <div class="amt inc">+${fmt(p.amount)}</div></div>`).join('');
+}
+
+// ---- الفريق ----
+function renderTeam() {
+  const spent = sum(D.ex), price = +(D.fin?.contract_price || 0), profit = price - spent;
+  $('teamlist').innerHTML = D.mem.map(m => {
+    const share = m.role === 'partner' && m.share_pct != null && seesMoney()
+      ? `<div class="muted">نصيبه ${(+m.share_pct).toLocaleString('ar-EG')}% = <b class="${profit < 0 ? 'exp' : 'inc'}">${fmt(profit * m.share_pct / 100)}</b></div>` : '';
+    return `<div class="tx" ${isPM() ? `onclick="editMem('${esc(m.email)}')"` : ''}><div class="ic" style="background:var(--brandSoft)">${m.role === 'admin' ? '⭐' : m.role === 'partner' ? '🤝' : '👷'}</div>
+      <div class="sp"><b>${esc(nameOf(m.email))}</b> <span class="badge">${ROLES[m.role]}</span><div class="muted">${esc(m.email)}</div>${share}</div></div>`;
+  }).join('') + (isPM() ? `<p class="muted">الشريك بيشوف كل الحسابات ونصيبه من المكسب أو الخسارة. الصنايعي بيسجل مصاريفه ويشوف عهدته بس.</p>` : '');
+}
+
+// ---- فورم عامة ----
+function form(title, fields, onSave, onDel) {
+  $('fTitle').textContent = title;
+  $('fBody').innerHTML = fields.map(f => `<label class="f">${f.label}</label>` + (f.options
+    ? `<select id="f_${f.k}">${f.options.map(([v, t]) => `<option value="${esc(v)}" ${v == f.value ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+    : `<input id="f_${f.k}" type="${f.type || 'text'}" ${f.num ? 'inputmode="decimal"' : ''} placeholder="${esc(f.ph || '')}" value="${esc(f.value ?? '')}">`)).join('');
+  $('fSave').onclick = async () => {
+    const v = Object.fromEntries(fields.map(f => [f.k, $('f_' + f.k).value.trim()]));
+    for (const f of fields) if (f.num && v[f.k] !== '') { v[f.k] = calc(v[f.k]); if (isNaN(v[f.k])) return toast('رقم غلط في: ' + f.label, true); }
+    $('fSave').disabled = true;
+    try { await onSave(v); $('dForm').close(); toast('✓ اتحفظ'); } catch (e) { toast(e.message, true); }
+    $('fSave').disabled = false;
+  };
+  $('fDel').classList.toggle('hide', !onDel);
+  $('fDel').onclick = async () => { try { if (await onDel()) { $('dForm').close(); toast('✓ اتحذف'); } } catch (e) { toast(e.message, true); } };
+  $('dForm').showModal();
+}
+const chk = r => { if (r.error) throw r.error; return r; };
+
+function editProject(id) {
+  const p = id ? P : null;
+  form(id ? 'تعديل المشروع' : 'مشروع جديد', [
+    {k: 'name', label: 'اسم المشروع', value: p?.name, ph: 'مثلاً: Energies'},
+    {k: 'client', label: 'العميل', value: p?.client},
+    {k: 'price', label: 'سعر العقد', num: true, value: id ? D.fin?.contract_price : ''},
+    ...(id ? [{k: 'status', label: 'الحالة', value: p.status, options: Object.entries(STATUS)}] : [])
+  ], async v => {
+    if (!v.name) throw new Error('اكتب اسم المشروع');
+    if (!id) { const {data} = chk(await sb.rpc('create_project', {p_name: v.name, p_client: v.client || null, p_price: v.price || 0})); return openProject(data); }
+    chk(await sb.from('projects').update({name: v.name, client: v.client || null, status: v.status}).eq('id', id));
+    chk(await sb.from('project_finance').update({contract_price: v.price || 0}).eq('project_id', id));
+    openProject(id);
+  }, id && (async () => {
+    if (prompt(`المشروع هيتمسح بكل مصاريفه ودفعاته. لو متأكد اكتب اسمه: ${p.name}`) !== p.name) return false;
+    const files = D.ex.map(x => x.receipt_path).filter(Boolean);
+    if (files.length) await sb.storage.from('receipts').remove(files);
+    chk(await sb.from('projects').delete().eq('id', id)); goHome(); return true;
+  }));
+}
+function editCat(id) {
+  const c = id ? D.cats.find(x => x.id === id) : null;
+  form(id ? 'تعديل بند' : 'بند جديد', [
+    {k: 'name', label: 'الاسم', value: c?.name},
+    {k: 'icon', label: 'أيقونة (إيموجي) — ' + EMO.join(' '), value: c?.icon ?? '📦'},
+    {k: 'color', label: 'اللون', type: 'color', value: c?.color ?? '#0f766e'},
+    {k: 'planned', label: 'المخطط (التكلفة المتوقعة للبند ده)', num: true, value: c?.planned ?? ''}
+  ], async v => {
+    if (!v.name) throw new Error('اكتب الاسم');
+    const row = {project_id: P.id, name: v.name, icon: v.icon || '📦', color: v.color, planned: v.planned === '' ? null : v.planned};
+    chk(id ? await sb.from('categories').update(row).eq('id', id) : await sb.from('categories').insert(row));
+    openProject(P.id);
+  }, id && (async () => {
+    if (!confirm('تحذف البند؟ المصاريف اللي عليه هتفضل بس من غير تصنيف.')) return false;
+    chk(await sb.from('categories').delete().eq('id', id)); openProject(P.id); return true;
+  }));
+}
+const memOpts = () => D.mem.map(m => [m.email, nameOf(m.email) + ' (' + ROLES[m.role] + ')']);
+function editAdv(id) {
+  const a = id ? D.adv.find(x => x.id === id) : null;
+  form(id ? 'تعديل عهدة' : 'عهدة جديدة', [
+    {k: 'to', label: 'اتسلمت لـ', value: a?.to_email, options: memOpts()},
+    {k: 'amount', label: 'المبلغ', num: true, value: a?.amount},
+    {k: 'note', label: 'ملاحظة', value: a?.note},
+    {k: 'at', label: 'التاريخ', type: 'datetime-local', value: localDT(a ? new Date(a.given_at) : new Date())}
+  ], async v => {
+    if (!(v.amount > 0)) throw new Error('اكتب مبلغ صحيح');
+    const row = {project_id: P.id, to_email: v.to, amount: v.amount, note: v.note || null, given_at: new Date(v.at).toISOString()};
+    chk(id ? await sb.from('advances').update(row).eq('id', id) : await sb.from('advances').insert(row));
+    openProject(P.id);
+  }, id && (async () => {
+    if (!confirm('تحذف العهدة دي؟')) return false;
+    chk(await sb.from('advances').delete().eq('id', id)); openProject(P.id); return true;
+  }));
+}
+function editPay(id) {
+  const p = id ? D.pay.find(x => x.id === id) : null;
+  form(id ? 'تعديل دفعة' : 'دفعة من العميل', [
+    {k: 'amount', label: 'المبلغ', num: true, value: p?.amount},
+    {k: 'note', label: 'ملاحظة', value: p?.note, ph: 'مثلاً: الدفعة المقدمة'},
+    {k: 'at', label: 'التاريخ', type: 'datetime-local', value: localDT(p ? new Date(p.paid_at) : new Date())}
+  ], async v => {
+    if (!(v.amount > 0)) throw new Error('اكتب مبلغ صحيح');
+    const row = {project_id: P.id, amount: v.amount, note: v.note || null, paid_at: new Date(v.at).toISOString()};
+    chk(id ? await sb.from('payments').update(row).eq('id', id) : await sb.from('payments').insert(row));
+    openProject(P.id);
+  }, id && (async () => {
+    if (!confirm('تحذف الدفعة دي؟')) return false;
+    chk(await sb.from('payments').delete().eq('id', id)); openProject(P.id); return true;
+  }));
+}
+function editMem(email) {
+  const m = email ? D.mem.find(x => x.email === email) : null;
+  form(email ? 'تعديل فرد' : 'إضافة فرد للمشروع', [
+    ...(email ? [] : [{k: 'email', label: 'الإيميل (لازم يعمل حساب بنفس الإيميل)', type: 'email'}]),
+    {k: 'role', label: 'الدور', value: m?.role ?? 'worker', options: [['worker', 'صنايعي — بيسجل مصاريفه بس'], ['partner', 'شريك — في المكسب والخسارة'], ['admin', 'مدير — كل الصلاحيات']]},
+    {k: 'share', label: 'نسبة الشريك من المكسب % (للشريك بس)', num: true, value: m?.share_pct ?? ''}
+  ], async v => {
+    const row = {role: v.role, share_pct: v.role === 'partner' && v.share !== '' ? v.share : null};
+    if (email) {
+      if (email.toLowerCase() === me && v.role !== 'admin' && !confirm('هتشيل نفسك من الإدارة ومش هتقدر ترجع. متأكد؟')) throw new Error('اتلغى');
+      chk(await sb.from('project_members').update(row).eq('project_id', P.id).eq('email', email));
+    } else {
+      const e = v.email.toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(e)) throw new Error('اكتب إيميل صحيح');
+      chk(await sb.from('project_members').insert({project_id: P.id, email: e, ...row}));
+    }
+    openProject(P.id);
+  }, email && email.toLowerCase() !== me && (async () => {
+    if (!confirm(`تشيل ${nameOf(email)} من المشروع؟ مصاريفه هتفضل متسجلة.`)) return false;
+    chk(await sb.from('project_members').delete().eq('project_id', P.id).eq('email', email)); openProject(P.id); return true;
+  }));
+}
+
+// ---- تحديث لحظي: لو حد تاني سجّل حاجة الشاشة بتتحدث (ومش وإنت فاتح نافذة) ----
+let rt;
+sb.channel('db').on('postgres_changes', {event: '*', schema: 'public'}, () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { if (!user || document.querySelector('dialog[open]')) return; P ? openProject(P.id) : goHome(); }, 400);
+}).subscribe();
+
+// ---- تحديث تلقائي للتطبيق نفسه ----
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  let pending = false;
+  const reload = () => { if (document.querySelector('dialog[open]')) pending = true; else location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) reload(); });
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => pending && location.reload()));
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  });
+}
+</script>
+</body>
+</html>
