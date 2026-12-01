@@ -1,4 +1,4 @@
-const C = 'pc-v1';
+const C = 'pc-v2';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.json', 'icon.svg'])));

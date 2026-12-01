@@ -203,7 +203,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const nameOf = e => (e || '').split('@')[0];
 const sum = (a, f = x => x.amount) => a.reduce((s, x) => s + +f(x), 0);
 const ROLES = {admin: 'مدير', partner: 'شريك', worker: 'صنايعي'};
-const STATUS = {active: 'شغال', done: 'خلص', cancelled: 'ملغي'};
+const STATUS = {study: '🔍 دراسة', active: '🔨 شغال', done: '✅ خلص', cancelled: '⛔ ملغي'};
+const PCOLOR = p => p?.color || '#0f766e';
 const EMO = '🔧📦🚕🏨🍽️👷🧾⛽🔌💡🧰🪛🏗️🚚✈️📱💳🧱🎨🧪📐☕🚌🛠️'.match(/\p{Extended_Pictographic}️?/gu);
 
 let user = null, me = '', isAppAdmin = false;
@@ -240,6 +241,7 @@ sb.auth.onAuthStateChange((_e, s) => {
 // ---- قائمة المشاريع ----
 async function goHome() {
   P = null; $('proj').classList.add('hide'); $('home').classList.remove('hide');
+  document.querySelector('meta[name=theme-color]').content = '#0f766e';
   $('who').textContent = nameOf(me);
   const [pr, mem, fin, ex, adm] = await Promise.all([
     sb.from('projects').select('*').order('created_at', {ascending: false}),
@@ -251,7 +253,7 @@ async function goHome() {
   if (pr.error) return toast(pr.error.message, true);
   isAppAdmin = !!adm.data?.length;
   $('newProj').classList.toggle('hide', !isAppAdmin);
-  const order = {active: 0, done: 1, cancelled: 2};
+  const order = {active: 0, study: 1, done: 2, cancelled: 3};
   const list = pr.data.slice().sort((a, b) => order[a.status] - order[b.status]);
   $('plist').innerHTML = list.map(p => {
     const r = mem.data.find(m => m.project_id === p.id && m.email.toLowerCase() === me)?.role;
@@ -261,7 +263,7 @@ async function goHome() {
       return `<div class="row" style="margin-top:8px"><span class="sp muted">العقد ${fmt(f.contract_price)} · المصروف ${fmt(spent)}</span>
         <b class="${profit < 0 ? 'exp' : 'inc'}">${profit < 0 ? 'خسارة' : 'مكسب'} ${fmt(Math.abs(profit))}</b></div>`; })()
       : `<div class="muted" style="margin-top:6px">مصاريفي: ${fmt(spent)}</div>`;
-    return `<div class="card pcard" onclick="openProject(${p.id})">
+    return `<div class="card pcard" style="border-inline-start:6px solid ${esc(PCOLOR(p))};${p.status === 'cancelled' ? 'opacity:.6' : ''}" onclick="openProject(${p.id})">
       <div class="row"><h3 class="sp">${esc(p.name)}</h3><span class="badge">${ROLES[r] || ''}</span></div>
       <div class="muted">${p.client ? '👤 ' + esc(p.client) + ' · ' : ''}${STATUS[p.status]}</div>${money}</div>`;
   }).join('') || `<div class="card muted" style="text-align:center">${isAppAdmin ? 'لسه مفيش مشاريع. اعمل أول مشروع من تحت.' : 'مفيش مشاريع متضاف فيها لسه. اطلب من المدير يضيف إيميلك: ' + esc(me)}</div>`;
@@ -290,6 +292,10 @@ const catOf = id => D.cats.find(c => c.id === id) || {name: 'بدون تصنيف
 
 function renderProject() {
   $('pName').textContent = P.name;
+  // لون المشروع: الهيدر بيتلوّن بيه
+  const col = PCOLOR(P);
+  document.querySelector('#proj header').style.background = `linear-gradient(135deg,${col},${col}cc)`;
+  document.querySelector('meta[name=theme-color]').content = col;
   $('pClient').textContent = (P.client ? '👤 ' + P.client + ' · ' : '') + STATUS[P.status];
   $('pRole').textContent = ROLES[role] || '';
   $('pEdit').classList.toggle('hide', !isPM());
@@ -536,12 +542,18 @@ function editProject(id) {
   form(id ? 'تعديل المشروع' : 'مشروع جديد', [
     {k: 'name', label: 'اسم المشروع', value: p?.name, ph: 'مثلاً: Energies'},
     {k: 'client', label: 'العميل', value: p?.client},
-    {k: 'price', label: 'سعر العقد', num: true, value: id ? D.fin?.contract_price : ''},
-    ...(id ? [{k: 'status', label: 'الحالة', value: p.status, options: Object.entries(STATUS)}] : [])
+    {k: 'price', label: 'سعر العقد (أو السعر المتوقع لو لسه دراسة)', num: true, value: id ? D.fin?.contract_price : ''},
+    {k: 'status', label: 'الحالة', value: p?.status ?? 'study', options: Object.entries(STATUS)},
+    {k: 'color', label: 'لون المشروع', type: 'color', value: PCOLOR(p)}
   ], async v => {
     if (!v.name) throw new Error('اكتب اسم المشروع');
-    if (!id) { const {data} = chk(await sb.rpc('create_project', {p_name: v.name, p_client: v.client || null, p_price: v.price || 0})); return openProject(data); }
-    chk(await sb.from('projects').update({name: v.name, client: v.client || null, status: v.status}).eq('id', id));
+    const extra = {status: v.status, color: v.color};
+    if (!id) {
+      const {data} = chk(await sb.rpc('create_project', {p_name: v.name, p_client: v.client || null, p_price: v.price || 0}));
+      chk(await sb.from('projects').update(extra).eq('id', data));
+      return openProject(data);
+    }
+    chk(await sb.from('projects').update({name: v.name, client: v.client || null, ...extra}).eq('id', id));
     chk(await sb.from('project_finance').update({contract_price: v.price || 0}).eq('project_id', id));
     openProject(id);
   }, id && (async () => {
